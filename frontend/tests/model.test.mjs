@@ -43,9 +43,11 @@ test('recurrence creates one next occurrence with reset subtasks', () => {
 
 test('habit and reward changes update the ledger', () => {
   const w = fixture()
-  const next = model.toggleHabit(w, 'habit-1')
+  w.tasks[0].xp = 100
+  const earned = model.completeTask(w, 'task-1', true)
+  const next = model.toggleHabit(earned, 'habit-1')
   assert.ok(next.habits[0].checks.includes(model.day()))
-  assert.equal(model.xpTotal(next), model.xpTotal(w) + 15)
+  assert.equal(model.xpTotal(next), model.xpTotal(earned) + 15)
   const redeemed = model.redeem(next, 'reward-1')
   assert.equal(model.coins(redeemed), model.coins(next) - 20)
   assert.equal(redeemed.redemptions.length, 1)
@@ -58,18 +60,33 @@ test('linked schedule blocks complete their task', () => {
   assert.equal(next.timeBlocks.find(b => b.id === 'block-2').completed, true)
 })
 
-test('fresh workspaces have no preadded tasks and cleanup preserves personal tasks', () => {
+test('fresh workspaces start at zero progress and cleanup preserves personal data', () => {
   const w = model.makeSeed()
   assert.equal(w.tasks.length, 0)
   assert.equal(w.timeBlocks.length, 0)
+  assert.equal(model.xpTotal(w), 0)
+  assert.equal(model.coins(w), 0)
+  assert.equal(model.streak(w.ledger.filter(e => e.xp > 0).map(e => e.date)), 0)
+  assert.ok(w.habits.every(h => h.checks.length === 0))
   w.tasks.push({ ...model.newTask('Demo'), id: 'task-1' }, { ...model.newTask('Personal'), id: 'personal-task' })
   w.timeBlocks.push(
     { id: 'block-1', title: 'Demo', date: model.day(), start: '08:00', end: '09:00', taskId: 'task-1', completed: false },
     { id: 'personal-block', title: 'Personal', date: model.day(), start: '10:00', end: '11:00', taskId: 'task-1', completed: false },
   )
-  w.ledger.push({ id: 'task:task-1', date: model.day(), xp: 20, coins: 4, source: 'task' })
-  const clean = model.removePreaddedTasks(w)
+  const d = model.day()
+  w.habits[0].checks = [model.shiftDay(d, -1), model.shiftDay(d, -2), d]
+  w.habits[1].checks = [d, model.shiftDay(d, -1)]
+  w.ledger.push(
+    { id: 'task:task-1', date: d, xp: 20, coins: 4, source: 'task' },
+    { id: 'task:personal-task', date: d, xp: 25, coins: 5, source: 'task' },
+    { id: 'demo-history', date: model.shiftDay(d, -8), xp: 460, coins: 92, source: 'history' },
+    { id: 'demo-day-1', date: model.shiftDay(d, -1), xp: 20, coins: 4, source: 'history' },
+    { id: `habit:habit-2:${d}`, date: d, xp: 10, coins: 2, source: 'habit' },
+  )
+  const clean = model.removeDemoProgress(model.removePreaddedTasks(w))
   assert.deepEqual(clean.tasks.map(t => t.id), ['personal-task'])
   assert.deepEqual(clean.timeBlocks.map(b => [b.id, b.taskId]), [['personal-block', '']])
-  assert.ok(!clean.ledger.some(e => e.id === 'task:task-1'))
+  assert.deepEqual(clean.habits[0].checks, [d])
+  assert.deepEqual(clean.habits[1].checks, [])
+  assert.deepEqual(clean.ledger.map(e => e.id), ['task:personal-task'])
 })

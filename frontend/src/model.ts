@@ -57,6 +57,21 @@ export function removePreaddedTasks(w: Workspace): Workspace {
     timeBlocks: w.timeBlocks.flatMap(b => !ids.has(b.taskId) ? [b] : blocks.has(b.id) ? [] : [{ ...b, taskId: '' }]),
     ledger: w.ledger.filter(e => !e.id.startsWith('task:') || !ids.has(e.id.slice(5))) }
 }
+export function removeDemoProgress(w: Workspace): Workspace {
+  const history = w.ledger.find(e => e.id === 'demo-history')
+  const seedDay = history ? shiftDay(history.date, 8) : ''
+  const demoLedger = new Set(['demo-history', ...Array.from({ length: 7 }, (_, i) => `demo-day-${i + 1}`)])
+  if (seedDay) { demoLedger.add(`habit:habit-2:${seedDay}`); demoLedger.add(`habit:habit-3:${seedDay}`) }
+  const demoChecks: Record<string, Set<string>> = seedDay ? {
+    'habit-1': new Set(Array.from({ length: 7 }, (_, i) => shiftDay(seedDay, -(i + 1)))),
+    'habit-2': new Set(Array.from({ length: 5 }, (_, i) => shiftDay(seedDay, -i))),
+    'habit-3': new Set(Array.from({ length: 3 }, (_, i) => shiftDay(seedDay, -i))),
+  } : {}
+  return { ...w,
+    habits: w.habits.map(h => demoChecks[h.id] ? { ...h, checks: h.checks.filter(d => !demoChecks[h.id].has(d)) } : h),
+    ledger: w.ledger.filter(e => !demoLedger.has(e.id)),
+  }
+}
 export const dateLabel = (value: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) =>
   value ? new Date(value.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', opts) : 'No due date'
 export function dueLabel(value: string): string {

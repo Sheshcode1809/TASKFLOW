@@ -14,7 +14,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const xp = xpTotal(data), level = Math.floor(xp / 200) + 1
+  const xp = xpTotal(data), level = Math.floor(xp / 200)
   const days = new Set(data.ledger.filter(e => e.xp > 0).map(e => e.date))
   let streak = 0
   const cursor = new Date(day() + 'T12:00:00')

@@ -61,15 +61,7 @@
       "icon": "target",
       "frequency": "daily",
       "xp": 15,
-      "checks": [
-        "@today-1",
-        "@today-2",
-        "@today-3",
-        "@today-4",
-        "@today-5",
-        "@today-6",
-        "@today-7"
-      ]
+      "checks": []
     },
     {
       "id": "habit-2",
@@ -77,13 +69,7 @@
       "icon": "book",
       "frequency": "daily",
       "xp": 10,
-      "checks": [
-        "@today-0",
-        "@today-1",
-        "@today-2",
-        "@today-3",
-        "@today-4"
-      ]
+      "checks": []
     },
     {
       "id": "habit-3",
@@ -91,11 +77,7 @@
       "icon": "droplet",
       "frequency": "daily",
       "xp": 10,
-      "checks": [
-        "@today-0",
-        "@today-1",
-        "@today-2"
-      ]
+      "checks": []
     },
     {
       "id": "habit-4",
@@ -140,76 +122,5 @@
   ],
   "redemptions": [],
   "focusSessions": [],
-  "ledger": [
-    {
-      "id": "demo-history",
-      "date": "@today-8",
-      "xp": 460,
-      "coins": 92,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-1",
-      "date": "@today-1",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-2",
-      "date": "@today-2",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-3",
-      "date": "@today-3",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-4",
-      "date": "@today-4",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-5",
-      "date": "@today-5",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-6",
-      "date": "@today-6",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "demo-day-7",
-      "date": "@today-7",
-      "xp": 20,
-      "coins": 4,
-      "source": "history"
-    },
-    {
-      "id": "habit:habit-2:@today",
-      "date": "@today",
-      "xp": 10,
-      "coins": 2,
-      "source": "habit"
-    },
-    {
-      "id": "habit:habit-3:@today",
-      "date": "@today",
-      "xp": 10,
-      "coins": 2,
-      "source": "habit"
-    }
-  ]
+  "ledger": []
 }

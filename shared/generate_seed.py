@@ -17,23 +17,17 @@ tags = [
     {"id": "learning", "name": "Learning", "color": "pink"},
 ]
 tasks = []
-ledger = [{"id": "demo-history", "date": "@today-8", "xp": 460, "coins": 92, "source": "history"}]
-ledger.extend({"id": f"demo-day-{i}", "date": f"@today-{i}", "xp": 20, "coins": 4, "source": "history"}
-              for i in range(1, 8))
+ledger = []
 habits = [
     {"id": "habit-1", "name": "Deep work session", "icon": "target", "frequency": "daily", "xp": 15,
-     "checks": [f"@today-{i}" for i in range(1, 8)]},
+     "checks": []},
     {"id": "habit-2", "name": "Read for 20 minutes", "icon": "book", "frequency": "daily", "xp": 10,
-     "checks": [f"@today-{i}" for i in range(0, 5)]},
+     "checks": []},
     {"id": "habit-3", "name": "Drink enough water", "icon": "droplet", "frequency": "daily", "xp": 10,
-     "checks": [f"@today-{i}" for i in range(0, 3)]},
+     "checks": []},
     {"id": "habit-4", "name": "Weekly review", "icon": "calendar", "frequency": "weekly", "xp": 25,
      "checks": []},
 ]
-for h in habits:
-    if "@today-0" in h["checks"]:
-        ledger.append({"id": f'habit:{h["id"]}:@today', "date": "@today", "xp": h["xp"],
-                       "coins": max(1, h["xp"] // 5), "source": "habit"})
 data = {
     "lists": lists, "tags": tags, "tasks": tasks, "habits": habits,
     "columns": [{"id": "To Do", "name": "To Do"}, {"id": "In Progress", "name": "In Progress"}, {"id": "Completed", "name": "Completed"}],

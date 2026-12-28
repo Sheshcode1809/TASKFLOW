@@ -28,6 +28,24 @@ def remove_preadded_tasks(data: dict) -> None:
     data["ledger"] = [e for e in data["ledger"] if e["id"] not in {"task:" + ident for ident in PREADDED_TASK_IDS}]
 
 
+def remove_demo_progress(data: dict) -> None:
+    history = next((e for e in data["ledger"] if e["id"] == "demo-history"), None)
+    seed_day = date.fromisoformat(history["date"][:10]) + timedelta(days=8) if history else None
+    demo_ledger = {"demo-history", *(f"demo-day-{i}" for i in range(1, 8))}
+    demo_checks: dict[str, set[str]] = {}
+    if seed_day:
+        demo_ledger.update({f"habit:habit-2:{seed_day.isoformat()}", f"habit:habit-3:{seed_day.isoformat()}"})
+        demo_checks = {
+            "habit-1": {(seed_day - timedelta(days=i)).isoformat() for i in range(1, 8)},
+            "habit-2": {(seed_day - timedelta(days=i)).isoformat() for i in range(0, 5)},
+            "habit-3": {(seed_day - timedelta(days=i)).isoformat() for i in range(0, 3)},
+        }
+    for habit in data["habits"]:
+        if habit["id"] in demo_checks:
+            habit["checks"] = [d for d in habit["checks"] if d not in demo_checks[habit["id"]]]
+    data["ledger"] = [e for e in data["ledger"] if e["id"] not in demo_ledger]
+
+
 def today() -> str:
     return date.today().isoformat()
 
@@ -73,6 +91,11 @@ def workspace(write: bool = False):
             remove_preadded_tasks(data)
             write_workspace(conn, data)
             conn.execute("INSERT INTO metadata VALUES ('remove_preadded_tasks_v1', '1')")
+        migrated_stats = conn.execute("SELECT value FROM metadata WHERE key = 'remove_demo_progress_v1'").fetchone()
+        if not migrated_stats:
+            remove_demo_progress(data)
+            write_workspace(conn, data)
+            conn.execute("INSERT INTO metadata VALUES ('remove_demo_progress_v1', '1')")
         yield data
         if write:
             write_workspace(conn, data)

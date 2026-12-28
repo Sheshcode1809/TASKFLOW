@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { makeSeed, removePreaddedTasks, type Workspace, type Task, type View, day, uid } from './model'
+import { makeSeed, removeDemoProgress, removePreaddedTasks, type Workspace, type Task, type View, day, uid } from './model'
 
 const STORAGE = 'taskflow-personal-v1'
 const API = import.meta.env.VITE_API_BASE || '/api'
-type Saved = { workspace: Workspace; dirty: boolean; demoTasksRemoved?: boolean }
+type Saved = { workspace: Workspace; dirty: boolean; demoTasksRemoved?: boolean; demoStatsRemoved?: boolean }
 const keys: (keyof Workspace)[] = ['lists', 'tags', 'tasks', 'habits', 'columns', 'timeBlocks', 'rewards', 'redemptions', 'focusSessions', 'ledger']
 export function isWorkspace(value: unknown): value is Workspace {
   if (!value || typeof value !== 'object') return false
@@ -34,7 +34,10 @@ function readSaved(): Saved | null {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE) || 'null')
     if (!s || !isWorkspace(s.workspace)) return null
-    return s.demoTasksRemoved ? s : { ...s, workspace: removePreaddedTasks(s.workspace), demoTasksRemoved: true }
+    let workspace = s.workspace
+    if (!s.demoTasksRemoved) workspace = removePreaddedTasks(workspace)
+    if (!s.demoStatsRemoved) workspace = removeDemoProgress(workspace)
+    return s.demoTasksRemoved && s.demoStatsRemoved ? s : { ...s, workspace, demoTasksRemoved: true, demoStatsRemoved: true }
   } catch { return null }
 }
 interface Timer {
@@ -97,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
   useEffect(() => {
     if (!ready) return
-    try { localStorage.setItem(STORAGE, JSON.stringify({ workspace: data, dirty: dirty.current, demoTasksRemoved: true })) } catch { /* storage may be unavailable */ }
+    try { localStorage.setItem(STORAGE, JSON.stringify({ workspace: data, dirty: dirty.current, demoTasksRemoved: true, demoStatsRemoved: true })) } catch { /* storage may be unavailable */ }
     const sync = async () => {
       if (sending.current) return
       if (!dirty.current) {
@@ -121,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         connected.current = true; setConnection('Connected to backend')
         if (revision.current === sentRevision) {
           dirty.current = false
-          try { localStorage.setItem(STORAGE, JSON.stringify({ workspace: dataRef.current, dirty: false, demoTasksRemoved: true })) } catch { /* unavailable */ }
+          try { localStorage.setItem(STORAGE, JSON.stringify({ workspace: dataRef.current, dirty: false, demoTasksRemoved: true, demoStatsRemoved: true })) } catch { /* unavailable */ }
         }
       } catch { connected.current = false; setConnection('Local workspace') }
       finally { sending.current = false }
